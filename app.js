@@ -1,4 +1,4 @@
-(()=>{
+﻿(()=>{
 'use strict';
 const {series,kinds,items,maps}=window.giftCatalog
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
@@ -60,7 +60,7 @@ function searchRows(){
  const terms=query.toLowerCase().split(/\s+/)
  const list=(query||!group?order[mode]:mapOf[mode+group+'-0'].list).filter(i=>{
   const r=items[i],text=(r.no+" "+series[r.s-1]+'系列 '+kinds[r.k-1]+' '+r.title+' '+r.detail+' '+r.qty+' '+r.more).toLowerCase()
-  return (!query||terms.every(t=>/^\d{3}$/.test(t)?r.no===t:text.includes(t)))
+  return (!query||terms.every(t=>/^\d{3}$/.test(t)?r.no===t:text.includes(t)||(series[r.s-1]+kinds[r.k-1]+r.title).includes(t.replace(/[·｜|]/g,''))))
  })
  if(sort!=='base')list.sort((a,b)=>(sort==='asc'?1:-1)*(items[a].price-items[b].price))
  return list
@@ -74,7 +74,7 @@ function row(i,pos){
  const lead=(mode==='k'||!group||query)?'<span class="subtitle">'+series[d.s-1]+'系列</span>':'' // mode==='k'||!group||query?'<span class="subtitle">'+series[d.s-1]+'系列</span>':''
  const title='<span class="title"><span>'+kinds[d.k-1]+'</span><h3>'+d.title+'</h3></span>'
  const text=photo(i,pos>5)+'<span class="itemtext">'+lead+title+'<span class="ingredients">'+d.detail+'</span></span>'
- return '<article>'+button('detail',i,text,'product')+qty(d)+price(d)+chooser(i)+'</article>'
+ return '<article>'+button('detail',i,text,'product')+qty(d)+'<div class="ordercell">'+price(d)+buy(i)+'</div>'+chooser(i)+'</article>'
 }
 function render(){
  const list=searchRows()
@@ -121,7 +121,7 @@ function detail(i){
  active=i;const d=items[i]
  const block='<div class="detail-top"><a target="_blank" href="photos/'+i+'.jpg"><img alt="礼盒展示" src="photos/'+i+'.jpg"></a>'+'<div class="detail-info"><div class="subtitle">'+d.no+' · '+kinds[d.k-1]+'礼盒</div><h3>'+d.title+'</h3>'+qty(d)+price(d)+'</div></div>'
  const recipe='<div class="recipe"><h3>'+(d.k===1?'礼盒介绍':'礼盒搭配')+'</h3><p>'+d.detail+'</p>'+(d.ref?'<small>分量参考相近规格，具体以实物包装为准。</small>':'')+'</div>'
- open(series[d.s-1]+'系列','detail',block+recipe+'<div class="pickbar">'+button('same',i,'查看同系列')+button('individual',i,'看对比图')+button('pick',i,selected.includes(i)?'移出对比':'加入对比','action')+'</div>')
+ open(series[d.s-1]+'系列','detail',block+recipe+buy(i)+'<div class="pickbar">'+button('same',i,'查看同系列')+button('individual',i,'看对比图')+button('pick',i,selected.includes(i)?'移出对比':'加入对比','action')+'</div>')
 }
 function drawTray(){
  const tray=$('#tray');tray.hidden=!selected.length
@@ -140,7 +140,7 @@ function pick(i){
 }
 function compare(){
  const cards=selected.map(i=>{const d=items[i]
- return '<div>'+photo(i,false)+'<span class="subtitle">'+d.no+' · '+series[d.s-1]+' · '+kinds[d.k-1]+'</span><h3>'+d.title+'</h3>'+price(d)+qty(d)+'<p>'+d.detail+'</p>'+button('pick',i,'移出对比')+'</div>'
+ return '<div>'+photo(i,false)+'<span class="subtitle">'+d.no+' · '+series[d.s-1]+' · '+kinds[d.k-1]+'</span><h3>'+d.title+'</h3>'+price(d)+qty(d)+'<p>'+d.detail+'</p>'+buy(i)+button('pick',i,'移出对比')+'</div>'
  }).join('')
  open('礼盒对比 · '+selected.length+' 款','compare','<div class="compare" style="--n:'+selected.length+'">'+cards+'</div>')
 }
@@ -182,5 +182,85 @@ $('#budget').onchange=e=>{budget=+e.target.value;limit=24;render();saveView();to
 $('#sortby').onchange=e=>{sort=e.target.value;limit=24;render();saveView();toList()}
 window.addEventListener('popstate',()=>{close();loadState()})
 window.addEventListener('scroll',()=>$('#top').hidden=scrollY<500,{passive:true})
+const key='giftbag-'+location.pathname.split('/')[1]+'-v1',bag=new Map(),priced=items[0].price!=null
+try{for(const [i,n] of JSON.parse(localStorage.getItem(key)||'[]'))if(items[i]&&Number.isInteger(n)&&n>0&&n<=9999)bag.set(i,n)}catch{}
+const cartBtn=document.createElement('button')
+cartBtn.id='cartBtn';document.body.append(cartBtn)
+const buy=i=>'<button class="buy" data-buy="'+i+'">'+(bag.has(i)?'已加 '+bag.get(i)+' 盒':'加入购物车')+'</button>'
+function sums(rows){return rows.length+' 款  ·  '+rows.reduce((a,[i,n])=>a+n,0)+' 盒'+(priced?'　¥'+rows.reduce((a,[i,n])=>a+n*items[i].price,0).toLocaleString('en-US'):'')}
+function syncBag(){
+ cartBtn.textContent='购物车　'+[...bag.values()].reduce((a,b)=>a+b,0)+' 盒'
+ $$('.buy').forEach(el=>{let n=bag.get(+el.dataset.buy);el.textContent=n?'已加 '+n+' 盒':'加入购物车'})
+ if($('#bagSum'))$('#bagSum').textContent=sums([...bag])
+}
+function setBag(i,n){
+ if(n)bag.set(i,n);else bag.delete(i)
+ try{localStorage.setItem(key,JSON.stringify([...bag]))}catch{toast('当前浏览器无法保存，离开前请保存清单')}
+ syncBag()
+}
+const lineName=i=>items[i].no+'  '+series[items[i].s-1]+' · '+kinds[items[i].k-1]+' · '+items[i].title
+function showBag(){
+ open('购物车','bag',bag.size?[...bag].map(([i,n])=>'<section class="bagrow" data-row="'+i+'"><img src="thumb/'+i+'.jpg"><div><strong>'+lineName(i)+'</strong><p>'+items[i].detail+'</p><div class="step"><button data-step="-1">−</button><input aria-label="盒数" inputmode="numeric" maxlength="4" value="'+n+'"><button data-step="1">＋</button> 盒 <b>'+(priced?'¥'+items[i].price*n:'')+'</b><button data-step="0">移除</button></div></div></section>').join('')+'<div class="bagfoot"><strong id="bagSum">'+sums([...bag])+'</strong><div><button id="moreBag">继续选购</button><button id="copyBag">复制清单</button><button id="picBag">保存清单长图</button></div></div>':'<p>还没有选礼盒，点击「加入购物车」开始选购。</p><button id="moreBag">去选礼盒</button>')
+}
+cartBtn.onclick=showBag
+function editBag(el,step){
+ const row=el.closest('[data-row]'),i=+row.dataset.row,input=row.querySelector('input')
+ if(step===0){let y=content.scrollTop;setBag(i,0);showBag();content.scrollTop=y;return}
+ let n=Math.min(9999,Math.max(1,Math.floor(Number(input.value)||1)+(step||0)))
+ input.value=n;setBag(i,n);if(priced)row.querySelector('b').textContent='¥'+n*items[i].price
+}
+content.addEventListener('input',e=>{if(e.target.matches('.step input')&&e.target.value)editBag(e.target)})
+content.addEventListener('change',e=>{if(e.target.matches('.step input'))editBag(e.target)})
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.buy!=null){let i=+b.dataset.buy;if(!bag.has(i))setBag(i,1);showBag()}
+ if(b.dataset.step!=null)editBag(b,+b.dataset.step)
+ if(b.id==='moreBag')close()
+ if(b.id==='backBag')showBag()
+ if(b.id==='picBag')receipt()
+ if(b.id==='copyBag'){
+ let t=[bagTitle,...[...bag].map(([i,n])=>lineName(i)+' × '+n+'盒'+(priced?'  ¥'+n*items[i].price:'')+'\n'+items[i].detail),'合计 '+sums([...bag])].join('\n')
+ try{await navigator.clipboard.writeText(t);toast('清单已复制，可粘贴到微信')}catch{open('长按复制','bag','<textarea readonly style="width:100%;height:45vh">'+t+'</textarea><button id="backBag">返回购物车</button>')}
+ }
+})
+const bagTitle=priced?'新年礼盒选购清单':'新春礼盒选购清单'
+async function receipt(){
+ const rows=[...bag],pages=Math.ceil(rows.length/24)
+ open('长按图片保存或截图','receipt','<div class="bagfoot"><button id="backBag">返回购物车</button></div><div id="prints">正在生成清单…</div>')
+ const host=$('#prints')
+ for(let page=0;page<pages;page++){
+ const list=rows.slice(page*24,page*24+24)
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ const font=(s,b=400)=>g.font=b+' '+s+'px "Microsoft YaHei",sans-serif'
+ function lines(t,w){let a=[''];for(let x of t){if(g.measureText(a.at(-1)+x).width>w)a.push('');a[a.length-1]+=x}return a}
+ const data=await Promise.all(list.map(async([i,n])=>{
+ const im=new Image();im.src='thumb/'+i+'.jpg';await im.decode().catch(()=>{})
+ font(34,700);let title=lines(lineName(i),700);font(28);let spec=lines(items[i].detail,700)
+ return {im,title,spec,n,i,h:Math.max(210,110+title.length*46+spec.length*40)}
+ }))
+ c.width=1080;c.height=330+data.reduce((a,x)=>a+x.h,0)
+ function rect(y,h,color){g.fillStyle=color;g.fillRect(0,y,1080,h)}
+ function txt(t,x,y,s,color='#113d31',b=400,right=false){font(s,b);g.textAlign=right?'right':'left';g.fillStyle=color;g.fillText(t,x,y)}
+ rect(0,c.height,'#fffbf2');rect(0,188,'#083f32')
+ txt('悦姐的滋补桌　 /　 '+new Date().toLocaleDateString('zh-CN'),48,61,30,'#ebce93')
+ txt(bagTitle,48,141,54,'#fff4d9',700);txt((page+1)+' / '+pages,1030,138,32,'#ebce93',500,true)
+ let y=188
+ for(let {im,title,spec,n,i,h} of data){
+ if(im.naturalWidth)g.drawImage(im,42,y+(h-154)/2,154,154)
+ let z=y+56;for(let t of title){txt(t,224,z,34,'#113d31',700);z+=46}
+ for(let t of spec){txt(t,224,z,28,'#566659');z+=40}
+ txt(n+'盒',1038,y+56,35,'#a32d1d',700,true)
+ if(priced){txt('单价 ¥'+items[i].price,224,z+4,29);txt('小计 ¥'+n*items[i].price,1038,z+4,32,'#a32d1d',700,true)}
+ y+=h;rect(y,2,'#e2cfad')
+ }
+ rect(y,142,'#852516');txt('全部合计',44,y+88,38,'#ffe3aa',700);txt(sums(rows),1036,y+89,46,'#fff6df',700,true)
+ let url=c.toDataURL('image/jpeg',.95)
+ if(!page)host.textContent=''
+ host.insertAdjacentHTML('beforeend','<a download="'+bagTitle+'-'+(page+1)+'.jpg" href="'+url+'">保存高清图片 '+(page+1)+' / '+pages+'</a><img style="width:100%" src="'+url+'">')
+ }
+}
+syncBag()
+
 loadState()
 })();
+

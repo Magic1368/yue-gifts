@@ -48,3 +48,18 @@ nav button{gap:4px;text-align:left}nav button span,.groups span{flex:none}
 .groups button{font-size:13px;text-align:left}
 @media(max-width:650px){.brand span,.brand i{display:none}.listtitle h2{font-size:18px}.product>img{top:21px}.title h3{overflow-wrap:anywhere}.listtitle{gap:3px;flex-wrap:wrap}.spec{font-size:13px}}
 .price{font-variant-numeric:tabular-nums}.groups button{overflow-wrap:anywhere}.posterbar{display:block}.photoact{justify-content:flex-end}.pager{display:flex}.detail-top img{aspect-ratio:auto}#hint{margin:0}.art{pointer-events:none}
+.ordercell{display:flex;flex-direction:column;align-items:center;gap:7px}
+.buy,#cartBtn,.bagfoot button,#moreBag,#backBag,#prints a{background:#084535;color:#fff5da;border-radius:8px;padding:9px 13px;font:600 14px system-ui;white-space:nowrap}
+.buy{background:#942d1c;color:white;padding:7px 12px}
+#cartBtn{position:fixed;bottom:calc(15px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;border:1px solid #efcf8b;box-shadow:0 3px 14px #14221c44;padding:13px 25px;border-radius:30px}
+.hastray #cartBtn{bottom:99px}body{padding-bottom:90px}
+.bagrow{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:17px 0;border-bottom:1px solid #decfab}
+.bagrow img{width:100%;border-radius:6px}.bagrow p{margin:6px 0 12px;font-size:13px;color:#615b4e}
+.step,.bagfoot div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.step input,.step button{height:34px;border:1px solid #dbcba7;border-radius:6px;text-align:center;background:white;color:#153c32;font:16px system-ui;padding:0;width:32px}
+.step input{width:50px}.step b{color:#a12b1b;margin-left:5px}.step button:last-child{margin-left:auto;border:none;background:none;color:#865034;font-size:13px}
+.bagfoot{position:sticky;bottom:-1px;background:#fffaf0;padding:14px 0}.bagfoot strong{display:block;font-size:19px;color:#9d2817;margin-bottom:13px}
+.bagfoot div{justify-content:space-between}.bagfoot #picBag{background:#922818}#prints a{display:inline-block;margin:10px 0}
+#modal[data-view=bag] #content{padding-block:0}
+@media(max-width:650px){.ordercell{grid-column:2/4;flex-direction:row;justify-content:end;align-self:center;gap:6px}.ordercell .price{font-size:19px}.buy{font-size:12px;padding:8px}.bagrow{grid-template-columns:56px 1fr;gap:8px;font-size:15px}.bagfoot button,.bagfoot #moreBag{padding:10px 8px;font-size:13px}}
+@media(max-width:365px){.bagrow img{display:none}.bagrow{display:block}.ordercell{flex-direction:column}.bagfoot button,.bagfoot #moreBag{font-size:12px;padding:8px 5px}}
