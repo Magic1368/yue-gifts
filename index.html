@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09392e">
+<title>新春礼盒选购指南 · 悦姐的滋补桌</title>
+<meta name="description" content="悦姐的滋补桌精选 89 个系列、353 款新春礼盒。按图册编号、食材或拼数查找，比较每盒分量，保存选购图。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="悦姐的滋补桌 · 新春礼盒选购指南">
+<meta property="og:description" content="89 个系列，353 款新春礼盒。按编号、食材和拼数挑一份合心意的年礼。">
+<meta property="og:image" content="https://magic1368.github.io/yue-gifts/media/share.png">
+<meta property="og:url" content="https://magic1368.github.io/yue-gifts/">
+<link rel="icon" type="image/svg+xml" href="media/mark.svg">
+<link rel="preload" href="media/serif.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="main.css">
+<script defer src="catalog.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" id="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3.8v8.5h16.4V12H19"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" rx="2" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 4.5-4.5 3 2.5 4-5 5.5 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+<symbol id="sort" viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></symbol>
+</svg>
+<header>
+ <div class="wrap hero">
+  <img class="art" alt="" src="media/lanterns.svg">
+  <div class="brand"><img src="media/plum.svg" alt="">悦姐的滋补桌<i></i><span>新春礼盒</span></div>
+  <h1>新春礼盒选购指南</h1>
+  <div class="facts"><span>89 个系列</span><b>·</b><span>353 款礼盒</span><i></i><button data-act="overview">看全系列总览 <svg><use href="#arrow"/></svg></button></div>
+  <button class="share" data-act="share"><svg><use href="#share"/></svg>分享</button>
+ </div>
+</header>
+<div class="navwrap">
+ <div class="wrap nav">
+  <div class="tabs" role="group" aria-label="选择浏览方式">
+   <button data-act="mode" data-id="s"><svg><use href="#grid"/></svg>按系列</button>
+   <button data-act="mode" data-id="k"><svg><use href="#stack"/></svg>按拼数</button>
+  </div>
+  <label class="find"><svg><use href="#search"/></svg><input type="search" id="q" placeholder="搜索编号、系列或食材" aria-label="搜索编号、系列或食材" autocomplete="off" enterkeyhint="search"></label>
+ </div>
+</div>
+<main class="wrap">
+ <aside>
+  <div class="asidehead"><h2 id="navtitle">礼盒系列</h2><span id="navtotal"></span></div>
+  <nav id="catalog" aria-label="礼盒分类"></nav>
+  <button id="expand" data-act="groups" aria-label="展开全部分类"><svg><use href="#down"/></svg></button>
+ </aside>
+ <section class="main">
+  <div class="heading">
+   <div class="listtitle"><h2 id="heading"></h2><span id="hits" aria-live="polite"></span></div>
+   <button id="posters" data-act="poster"><svg><use href="#photo"/></svg><span>查看对比图</span></button>
+  </div>
+  <div class="tools">
+   <div class="filters" hidden>
+    <label><select id="budget" aria-label="按预算筛选"><option value="0">全部预算</option><option value="1">150 元以下</option><option value="2">150 – 199 元</option><option value="3">200 – 299 元</option><option value="4">300 元及以上</option></select><svg><use href="#down"/></svg></label>
+    <label><select id="sortby" aria-label="选择排序"><option value="base">默认排序</option><option value="asc">价格从低到高</option><option value="desc">价格从高到低</option></select><svg><use href="#down"/></svg></label>
+   </div>
+   <button id="reset" data-act="reset" hidden>清除筛选</button>
+   <span id="hint">点击 <b>＋</b> 比较不同礼盒</span>
+  </div>
+  <div class="labels"><span>礼盒与食材</span><span>每盒规格</span><span>编号</span><span>对比</span></div>
+  <div id="list"></div>
+  <div class="more" id="more"></div>
+  <div class="note">选好礼盒后可记下三位编号。同名礼盒请按编号和每盒规格区分。</div>
+ </section>
+</main>
+<footer class="wrap"><img src="media/plum.svg" alt="">悦姐的滋补桌　·　新春礼盒</footer>
+<button id="top" data-act="top" aria-label="回到顶部" hidden><svg><use href="#up"/></svg></button>
+<div id="tray" hidden></div>
+<dialog id="modal" aria-labelledby="dialogtitle"><div class="modalhead"><h2 id="dialogtitle"></h2><button data-act="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<noscript>请开启 JavaScript 浏览礼盒，或直接<a href="guides/s0-1.jpg">打开全系列选购图</a>。</noscript>
+</body></html>
